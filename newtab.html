@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="obsidian" data-font="sans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yeni Sekme</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="wallpaperLayer" class="wallpaper-layer"></div>
+  <div id="wallpaperDim" class="wallpaper-dim"></div>
+  <div id="gridGuide" class="grid-guide hidden" aria-hidden="true"></div>
+
+  <!-- 12x8 Free-Placement Canvas -->
+  <main id="canvas" class="canvas"></main>
+
+  <!-- Quiet Bottom-Left Workspace Switcher -->
+  <nav id="workspaceBar" class="workspace-bar" aria-label="Çalışma Alanları"></nav>
+
+  <!-- Quiet Bottom-Right Controls (Normal Mode) -->
+  <div id="cornerControls" class="corner-controls">
+    <button id="btnOpenPalette" class="corner-btn" title="Hızlı Komut Paleti (Ctrl+K)">
+      <span>Komut</span>
+      <kbd>Ctrl+K</kbd>
+    </button>
+    <button id="btnEnterEdit" class="corner-btn" title="Sayfayı düzenle (E)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+      <span>Düzenle</span>
+    </button>
+  </div>
+
+  <!-- Floating Edit Toolbar (Edit Mode Only) -->
+  <div id="editToolbar" class="edit-toolbar hidden">
+    <span class="edit-status">Düzenleme Modu · Sürükle veya köşeden boyutlandır</span>
+    <div class="edit-toolbar-actions">
+      <button id="btnAddWidget" class="tb-btn">+ Alan Ekle</button>
+      <button id="btnAppearance" class="tb-btn">Görünüm</button>
+      <button id="btnExitEdit" class="tb-btn primary">Tamam</button>
+    </div>
+  </div>
+
+  <!-- Add Widget Modal (100% Chrome-Native Functional Widgets Only) -->
+  <div id="addModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Yeni Alan Ekle</h3>
+        <button class="icon-btn" data-close="addModal">✕</button>
+      </div>
+      <div class="modal-body widget-picker">
+        <button class="pick-card" data-type="search">
+          <strong>Arama Çubuğu</strong>
+          <span>Google, GitHub, YouTube, Gemini veya doğrudan URL</span>
+        </button>
+        <button class="pick-card" data-type="bookmarks">
+          <strong>Chrome Yer İmleri</strong>
+          <span>Yer imlerini filtrele, yeni yer imi ekle veya sil</span>
+        </button>
+        <button class="pick-card" data-type="shortcuts">
+          <strong>Kısayol Izgarası</strong>
+          <span>Büyük ikonlu hızlı erişim kutucukları</span>
+        </button>
+        <button class="pick-card" data-type="links">
+          <strong>Özel Link Grubu</strong>
+          <span>İstediğin siteleri kendi başlığın altında grupla</span>
+        </button>
+        <button class="pick-card" data-type="macros">
+          <strong>Sekme Makroları</strong>
+          <span>Birden fazla siteyi tek tıklamayla aynı anda aç</span>
+        </button>
+        <button class="pick-card" data-type="tabs">
+          <strong>Açık Sekmeler</strong>
+          <span>Açık sekmelere anında geç, kapat veya makrola</span>
+        </button>
+        <button class="pick-card" data-type="recent">
+          <strong>Son Kapatılanlar</strong>
+          <span>Az önce kapattığın sekmeleri tek tıkla geri aç</span>
+        </button>
+        <button class="pick-card" data-type="extensions">
+          <strong>Chrome Eklentileri</strong>
+          <span>Yüklü eklentileri ara, aç/kapa ve ayarlarına git</span>
+        </button>
+        <button class="pick-card" data-type="history">
+          <strong>Son Geçmiş</strong>
+          <span>Son ziyaret ettiğin sayfaları ara ve hemen aç</span>
+        </button>
+        <button class="pick-card" data-type="downloads">
+          <strong>Son İndirilenler</strong>
+          <span>İndirdiğin dosyaları aç veya klasörde göster</span>
+        </button>
+        <button class="pick-card" data-type="gemini">
+          <strong>Gemini Sohbet</strong>
+          <span>Yeni sekmeden çıkmadan doğrudan Gemini ile sohbet et</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Link / Shortcut / Bookmark Modal -->
+  <div id="linkModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="linkModalTitle">Link Ekle</h3>
+        <button class="icon-btn" data-close="linkModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="linkTitleInput">Başlık</label>
+        <input id="linkTitleInput" class="text-input" type="text" placeholder="Örn: Azure Portal" />
+        <label class="field-label" for="linkUrlInput">URL</label>
+        <input id="linkUrlInput" class="text-input" type="text" placeholder="https://..." />
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-close="linkModal">İptal</button>
+        <button id="btnSaveLink" class="tb-btn primary">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Workspace Modal -->
+  <div id="workspaceModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Yeni Çalışma Alanı</h3>
+        <button class="icon-btn" data-close="workspaceModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="workspaceNameInput">Sayfa Adı</label>
+        <input id="workspaceNameInput" class="text-input" type="text" placeholder="Örn: İş, Geliştirme, Günlük..." maxlength="20" />
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-close="workspaceModal">İptal</button>
+        <button id="btnSaveWorkspace" class="tb-btn primary">Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Macro Modal -->
+  <div id="macroModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Yeni Sekme Makrosu</h3>
+        <button class="icon-btn" data-close="macroModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="macroNameInput">Makro Adı</label>
+        <input id="macroNameInput" class="text-input" type="text" placeholder="Örn: Sabah Başla" />
+        <label class="field-label" for="macroUrlsInput">Açılacak Siteler (her satıra bir URL)</label>
+        <textarea id="macroUrlsInput" class="text-area-modal" rows="5" placeholder="https://portal.azure.com&#10;https://github.com&#10;https://gemini.google.com"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-close="macroModal">İptal</button>
+        <button id="btnSaveMacro" class="tb-btn primary">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotlight Command Palette (Ctrl+K) -->
+  <div id="paletteModal" class="modal-backdrop hidden">
+    <div class="palette">
+      <div class="palette-head">
+        <input id="paletteInput" class="palette-input" type="text" placeholder="Yer imi, açık sekme, geçmiş, eklenti ara..." autocomplete="off" />
+        <kbd class="palette-esc">Esc</kbd>
+      </div>
+      <div id="paletteResults" class="palette-results"></div>
+    </div>
+  </div>
+
+  <!-- Appearance Side Drawer -->
+  <aside id="appearanceDrawer" class="drawer hidden">
+    <div class="drawer-header">
+      <h3>Görünüm & Tema</h3>
+      <button class="icon-btn" id="btnCloseDrawer">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-group">
+        <div class="group-label">Tema</div>
+        <div class="theme-grid">
+          <button class="theme-chip" data-theme-pick="obsidian">Obsidian</button>
+          <button class="theme-chip" data-theme-pick="charcoal">Sıcak Kömür</button>
+          <button class="theme-chip" data-theme-pick="slate">Derin Gece</button>
+          <button class="theme-chip" data-theme-pick="paper">Kağıt (Açık)</button>
+        </div>
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Yazı Tipi</div>
+        <div class="theme-grid two">
+          <button class="font-chip" data-font-pick="sans">Sans (Temiz)</button>
+          <button class="font-chip" data-font-pick="mono">Mono (Teknik)</button>
+        </div>
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Arka Plan Görseli</div>
+        <input id="wallpaperUrlInput" class="text-input" type="text" placeholder="Görsel URL yapıştır..." />
+        <div class="drawer-row">
+          <button id="btnUploadWallpaper" class="tb-btn">Bilgisayardan Seç</button>
+          <button id="btnClearWallpaper" class="tb-btn">Kaldır</button>
+        </div>
+        <input id="wallpaperFileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Görsel Sığdırma</div>
+        <div class="theme-grid">
+          <button class="fit-chip" data-fit-pick="cover">Doldur</button>
+          <button class="fit-chip" data-fit-pick="contain">Sığdır</button>
+          <button class="fit-chip" data-fit-pick="100% 100%">Tam Oturt</button>
+          <button class="fit-chip" data-fit-pick="custom">Özel Boyut</button>
+        </div>
+      </div>
+
+      <div id="customScaleGroup" class="drawer-group hidden">
+        <div class="group-label">Görsel Boyutu (<span id="scaleValue">40%</span>)</div>
+        <input id="scaleSlider" type="range" min="8" max="200" value="40" />
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Görsel Konumu</div>
+        <div class="theme-grid three">
+          <button class="pos-chip" data-pos-pick="center top">Üst</button>
+          <button class="pos-chip" data-pos-pick="center center">Orta</button>
+          <button class="pos-chip" data-pos-pick="center bottom">Alt</button>
+        </div>
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Arka Plan Karartma (<span id="dimValue">55%</span>)</div>
+        <input id="dimSlider" type="range" min="0" max="90" value="55" />
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Arka Plan Bulanıklık (<span id="blurValue">0px</span>)</div>
+        <input id="blurSlider" type="range" min="0" max="24" value="0" />
+      </div>
+
+      <div class="drawer-group">
+        <div class="group-label">Kart Saydamlığı (<span id="opacityValue">84%</span>)</div>
+        <input id="opacitySlider" type="range" min="25" max="100" value="84" />
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div class="drawer-group">
+        <div class="group-label">Düzen Yedeği</div>
+        <div class="drawer-row">
+          <button id="btnExportLayout" class="tb-btn">Dışa Aktar</button>
+          <button id="btnImportLayout" class="tb-btn">İçe Aktar</button>
+        </div>
+        <button id="btnResetLayout" class="tb-btn danger-outline">Varsayılana Sıfırla</button>
+        <input id="importLayoutInput" type="file" accept="application/json" class="hidden" />
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <a class="drawer-credit" href="https://www.linkedin.com/in/yasarkarasu" target="_blank" rel="noopener noreferrer">
+        <span>Tuval — Kişisel Chrome Başlangıç Alanı</span>
+        <span class="credit-sub">linkedin.com/in/yasarkarasu ↗</span>
+      </a>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

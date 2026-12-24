@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Tuval — Kişisel Chrome Başlangıç Alanı",
+  "short_name": "Tuval",
+  "version": "2.3.0",
+  "author": "Yaşar Karasu",
+  "homepage_url": "https://www.linkedin.com/in/yasarkarasu",
+  "description": "Chrome yeni sekmesini yer imleri, kısayollar, açık sekmeler, son kapatılanlar, geçmiş, indirilenler, eklentiler ve sekme makrolarıyla sana özel tasarla.",
+  "permissions": [
+    "storage",
+    "bookmarks",
+    "favicon",
+    "management",
+    "sessions",
+    "tabs",
+    "history",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
