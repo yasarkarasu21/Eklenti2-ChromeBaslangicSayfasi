@@ -305,6 +305,17 @@ async function loadChromeDownloads() {
   }
 }
 
+function navigateToUrl(url, newTab = false) {
+  if (!url) return;
+  if (/^(chrome|edge|file|chrome-extension):\/\//i.test(url)) {
+    if (newTab) chrome.tabs.create({ url });
+    else chrome.tabs.update({ url });
+    return;
+  }
+  if (newTab) chrome.tabs.create({ url });
+  else window.location.href = url;
+}
+
 function getFaviconUrl(pageUrl) {
   try {
     const u = new URL(chrome.runtime.getURL('/_favicon/'));
@@ -825,9 +836,9 @@ function renderSearchWidget(el, w) {
     if (e.key === 'Enter') {
       const q = input.value.trim();
       if (!q) return;
-      if (/^https?:\/\//i.test(q)) window.location.href = q;
-      else if (/^[\w-]+\.[a-z]{2,}(\/.*)?$/i.test(q) && !q.includes(' ')) window.location.href = 'https://' + q;
-      else window.location.href = (SEARCH_ENGINES[select.value] || SEARCH_ENGINES.google).url(q);
+      if (/^(https?|chrome|edge):\/\//i.test(q)) navigateToUrl(q);
+      else if (/^[\w-]+\.[a-z]{2,}(\/.*)?$/i.test(q) && !q.includes(' ')) navigateToUrl('https://' + q);
+      else navigateToUrl((SEARCH_ENGINES[select.value] || SEARCH_ENGINES.google).url(q));
     }
   });
 
@@ -1925,7 +1936,7 @@ function buildPalettePool() {
       sub: bm.url,
       kind: 'Yer İmi',
       icon: getFaviconUrl(bm.url),
-      run: () => (window.location.href = bm.url)
+      run: () => navigateToUrl(bm.url)
     });
   }
   for (const ws of appState.workspaces) {
@@ -1937,7 +1948,7 @@ function buildPalettePool() {
             sub: item.url,
             kind: w.type === 'shortcuts' ? 'Kısayol' : 'Link',
             icon: getFaviconUrl(item.url),
-            run: () => (window.location.href = item.url)
+            run: () => navigateToUrl(item.url)
           });
         }
       }
@@ -1965,7 +1976,7 @@ function buildPalettePool() {
       sub: h.url,
       kind: 'Geçmiş',
       icon: getFaviconUrl(h.url),
-      run: () => (window.location.href = h.url)
+      run: () => navigateToUrl(h.url)
     });
   }
   return pool;
@@ -2289,6 +2300,14 @@ function bindEvents() {
   });
 
   document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (a) {
+      const href = a.getAttribute('href') || '';
+      if (/^(chrome|edge|file|chrome-extension):\/\//i.test(href)) {
+        e.preventDefault();
+        navigateToUrl(href, e.ctrlKey || e.metaKey);
+      }
+    }
     if (openWsContextMenu && !openWsContextMenu.contains(e.target)) {
       closeWsContextMenu();
     }
